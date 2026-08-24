@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RevitAddIns>
+  <AddIn Type="DBApplication">
+    <Name>BIM BOQ Extractor</Name>
+    <Assembly>BimBoqExtractor.dll</Assembly>
+    <AddInId>98A1A669-8C2F-44CE-AB98-D9F5EB2D51C1</AddInId>
+    <FullClassName>BimBoqExtractor.BimBoqApplication</FullClassName>
+    <VendorId>VNQS</VendorId>
+    <VendorDescription>BIM quantity extraction for controlled QS workflows</VendorDescription>
+  </AddIn>
+</RevitAddIns>

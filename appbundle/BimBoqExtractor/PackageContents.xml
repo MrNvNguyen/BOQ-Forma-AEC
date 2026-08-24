@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ApplicationPackage
+  SchemaVersion="1.0"
+  AutodeskProduct="Revit"
+  ProductType="Application"
+  Name="BIM BOQ Extractor"
+  AppVersion="1.0.0"
+  Description="Extracts controlled BOQ quantities from Revit 2025 models">
+  <CompanyDetails Name="VN QS BIM" />
+  <Components Description="BIM BOQ Revit 2025 extraction engine">
+    <RuntimeRequirements OS="Win64" Platform="Revit" SeriesMin="R2025" SeriesMax="R2025" />
+    <ComponentEntry
+      AppName="BIM BOQ Extractor"
+      Version="1.0.0"
+      ModuleName="./Contents/BimBoqExtractor.addin"
+      AppDescription="Extract quantities and trace records from Revit 2025" />
+  </Components>
+</ApplicationPackage>

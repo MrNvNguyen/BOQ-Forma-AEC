@@ -1,0 +1,29 @@
+{
+  "id": "BimBoqExtract",
+  "engine": "Autodesk.Revit+2025",
+  "appbundles": ["YOUR_APS_NICKNAME.BimBoqExtractor+prod"],
+  "commandLine": [
+    "$(engine.path)\\revitcoreconsole.exe /i \"$(args[rvtFile].path)\" /al \"$(appbundles[YOUR_APS_NICKNAME.BimBoqExtractor].path)\""
+  ],
+  "parameters": {
+    "rvtFile": {
+      "verb": "get",
+      "description": "Input Revit 2025 model",
+      "required": true,
+      "localName": "input.rvt"
+    },
+    "jobParams": {
+      "verb": "get",
+      "description": "QS rules and job configuration",
+      "required": true,
+      "localName": "job.json"
+    },
+    "result": {
+      "verb": "put",
+      "description": "BOQ result with element traceability",
+      "required": true,
+      "localName": "result.json"
+    }
+  },
+  "settings": {}
+}
