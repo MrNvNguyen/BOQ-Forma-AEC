@@ -60,9 +60,14 @@ import {
   type BoqGroupingMode,
 } from "../lib/boq-grouping";
 import {
+  formulaModeFromText,
   mappingRulesExcelFileName,
   mappingRulesToExcelRows,
+  mergeImportedMappingRules,
+  MAPPING_RULE_SHEET_NAME,
+  parseMappingRuleExcelRows,
   technicalSystemsToExcelRows,
+  type MappingRuleExportInput,
 } from "../lib/rule-excel";
 import { JOB_API_CONTRACT_VERSION } from "../lib/job-contract";
 import {
@@ -297,18 +302,6 @@ function createComponentFilterId() {
   return `boq-filter-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
 }
 
-function formulaModeFromText(value: string) {
-  const normalized = value
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase();
-  if (normalized.includes("rebar") || normalized.includes("thep")) {
-    return "rebar_weight_ton";
-  }
-  if (normalized.includes("count") || normalized.includes("dem")) return "count";
-  return "value";
-}
-
 async function readApiFailure(response: Response) {
   const payload = (await response.json().catch(() => null)) as
     | { error?: { code?: string; message?: string } }
@@ -360,6 +353,7 @@ function ruleSetLabel(ruleSet: string) {
 
 export default function Home() {
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const ruleImportInputRef = useRef<HTMLInputElement>(null);
   const componentFilterRef = useRef<HTMLDivElement>(null);
   const [models, setModels] = useState<ModelInput[]>([]);
   const [isDragging, setIsDragging] = useState(false);
@@ -924,12 +918,12 @@ export default function Home() {
     );
   };
 
-  const syncRules = async () => {
+  const persistRules = async (items: Rule[]) => {
     const response = await fetch("/api/rules", {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        rules: rules.map((rule) => ({
+        rules: items.map((rule) => ({
           ruleSet,
           category:
             rule.categoryKey ||
@@ -956,6 +950,35 @@ export default function Home() {
     });
     if (!response.ok) throw new Error(await readApiError(response));
   };
+
+  const syncRules = async () => persistRules(rules);
+
+  const applyImportedRule = (
+    current: Rule | undefined,
+    incoming: MappingRuleExportInput,
+  ): Rule => ({
+    id: current?.id || `imported-${incoming.code}-${crypto.randomUUID()}`,
+    category: incoming.category,
+    categoryKey:
+      incoming.categoryKey ||
+      CATEGORY_KEY_BY_LABEL[incoming.category] ||
+      incoming.category,
+    code: incoming.code,
+    normCode: incoming.normCode,
+    workItem: incoming.workItem,
+    source: incoming.source,
+    formula: incoming.formula,
+    formulaMode: incoming.formulaMode || formulaModeFromText(incoming.formula),
+    unit: incoming.unit,
+    discipline: incoming.discipline,
+    familyPattern: incoming.familyPattern || null,
+    typePattern: incoming.typePattern || null,
+    systemCode: incoming.systemCode || null,
+    systemName: incoming.systemName || null,
+    matchParameterNames: incoming.matchParameterNames || null,
+    matchParameterValues: incoming.matchParameterValues || null,
+    priority: incoming.priority,
+  });
 
   const simulateProcessing = () => {
     setError(null);
@@ -2086,6 +2109,67 @@ export default function Home() {
       );
     }
   };
+
+  const importMappingRules = async (file: File) => {
+    if (ruleExportStatus === "working") return;
+
+    setRuleExportStatus("working");
+    setRuleExportMessage(`Đang đọc ${file.name}…`);
+
+    try {
+      const workbook = XLSX.read(await file.arrayBuffer(), { type: "array" });
+      const sheet =
+        workbook.Sheets[MAPPING_RULE_SHEET_NAME] ||
+        workbook.Sheets[workbook.SheetNames[0]];
+      if (!sheet) {
+        throw new Error("File Excel không có sheet quy tắc ánh xạ.");
+      }
+
+      const rows = XLSX.utils.sheet_to_json<Record<string, unknown>>(sheet);
+      const parsed = parseMappingRuleExcelRows(rows);
+      if (!parsed.rules.length) {
+        throw new Error(
+          parsed.errors[0] ||
+            "Không tìm thấy quy tắc hợp lệ trong sheet “Quy tắc ánh xạ”.",
+        );
+      }
+
+      const merged = mergeImportedMappingRules(
+        rules,
+        parsed.rules,
+        applyImportedRule,
+      );
+      setRules(merged.rules);
+      setShowAllRules(true);
+      try {
+        await persistRules(merged.rules);
+      } catch (cause) {
+        setRuleExportStatus("error");
+        setRuleExportMessage(
+          `Đã nạp ${parsed.rules.length.toLocaleString("vi-VN")} quy tắc vào bảng nhưng chưa lưu máy chủ: ${
+            cause instanceof Error ? cause.message : "lỗi không xác định"
+          }.`,
+        );
+        return;
+      }
+
+      const warning = parsed.errors.length
+        ? ` ${parsed.errors.length.toLocaleString("vi-VN")} cảnh báo dòng.`
+        : "";
+      setRuleExportStatus("success");
+      setRuleExportMessage(
+        `Đã nhập ${parsed.rules.length.toLocaleString("vi-VN")} quy tắc từ Excel · thêm ${merged.added} · cập nhật ${merged.updated}.${warning}`,
+      );
+    } catch (cause) {
+      console.error("Không thể nhập bảng quy tắc ánh xạ", cause);
+      setRuleExportStatus("error");
+      setRuleExportMessage(
+        cause instanceof Error
+          ? `Không thể nhập Excel: ${cause.message}`
+          : "Không thể nhập file Excel. Vui lòng thử lại.",
+      );
+    }
+  };
   const mappedCount = groupedBoqRows.filter(
     (row) => row.normCode && !row.normCode.startsWith("N/A"),
   ).length;
@@ -2295,6 +2379,18 @@ export default function Home() {
             </div>
             <div className="rules-toolbar-actions">
               <label className="rule-filter"><Filter size={16} /><span>Bộ môn</span><select value={ruleDiscipline} onChange={(event) => { setRuleDiscipline(event.target.value); setShowAllRules(false); setRuleExportStatus("idle"); setRuleExportMessage(null); }} aria-label="Lọc quy tắc theo bộ môn">{ruleDisciplineOptions.map((option) => <option key={option}>{option}</option>)}</select><ChevronDown size={14} /></label>
+              <input
+                ref={ruleImportInputRef}
+                type="file"
+                accept=".xlsx,.xls"
+                hidden
+                onChange={(event) => {
+                  const file = event.target.files?.[0];
+                  event.target.value = "";
+                  if (file) void importMappingRules(file);
+                }}
+              />
+              <button type="button" className="rules-import-button" onClick={() => ruleImportInputRef.current?.click()} disabled={ruleExportStatus === "working"} aria-label="Nhập quy tắc ánh xạ từ Excel">{ruleExportStatus === "working" ? <LoaderCircle size={16} className="spin" /> : <UploadCloud size={16} />} Nhập Excel</button>
               <button type="button" className="rules-export-button" onClick={exportMappingRules} disabled={ruleExportStatus === "working" || !filteredRules.length} aria-label={`Xuất ${filteredRules.length} quy tắc ánh xạ ra Excel`}>{ruleExportStatus === "working" ? <LoaderCircle size={16} className="spin" /> : <Download size={16} />} {ruleExportStatus === "working" ? "Đang tạo…" : "Xuất Excel"}</button>
               <button aria-label="Chỉnh sửa trực tiếp các quy tắc"><PencilLine size={16} /> Chỉnh sửa trực tiếp</button>
             </div>
