@@ -1,28 +1,27 @@
 ---
-description: Conventions for research memos and evidence under 0 Documents — observation only, redact secrets, cite manifests.
-globs: "0 Documents/**/*"
+description: Conventions for docs and evidence — observation vs signed scope, redact secrets, cite setup docs.
+globs: docs/**/*
 alwaysApply: false
 ---
 
-# Research & evidence docs
+# Docs & evidence
 
-Applies when editing `0 Documents/**`.
+Applies when editing `docs/**`. This repo has no `0 Documents/` tree.
 
-## Observation only
+## Observation vs authorize
 
-- Thaoluan / V0 = **observation**. Không mở `authorized_box` hay claim FINAL SLA từ memo.
-- Implementation authorize sống ở `0 Documents/1-Sprints/**` sau PO quyết định.
+- `docs/` describes current architecture and setup. It does not by itself open new formula or pricing scope.
+- New QS formulas, linked-model merge, or unit prices need an explicit PO/QS decision before implementation.
 
 ## Evidence hygiene
 
-- Mỗi run: `run-manifest.json` + `analyst-notes.md` (hoặc tương đương).
-- Screenshot / HAR: đường dẫn trong index — **không** nhúng base64 lớn vào markdown.
-- Redact tokens, cookies, signed URLs trước khi commit.
-- Phân biệt rõ: measured · inferred · hypothesis.
-- Không commit file >100 MiB hoặc binary lớn vào evidence.
+- Prefer job `result.json` summary, Excel sheet names, Element ID traces, and a Revit Schedule sample size (e.g. ≥10 elements per Category).
+- Screenshot / HAR: store a path and size/SHA — **do not** embed large base64 in markdown.
+- Redact tokens, cookies, signed S3/OSS URLs, Client Secret before commit.
+- Label claims: measured · inferred · hypothesis.
+- Record Autodesk **region**, hub/project, Revit version, source mode (`forma` vs `aps`), cold/warm auth.
 
 ## Writing
 
-- Tiêu đề có ngày ISO (`YYYY-MM-DD`) khi là snapshot session.
-- Link tương đối tới evidence folder, không copy nguyên HAR.
-- Khi so sánh APS / UI ACC: ghi region, hub/project, cold/warm auth, filter điều kiện.
+- Keep facts aligned with `ARCHITECTURE.md`, `FORMA_SETUP.md`, `APS_SETUP.md`, `QS_RULES.md`.
+- Do not claim “no API” for the Forma path: Data Management + AEC GraphQL still apply; only Model Derivative complex-job quota is avoided.
