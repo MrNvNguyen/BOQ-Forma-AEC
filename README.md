@@ -48,6 +48,7 @@ lý, truy vết và xuất Excel.
 - Tách riêng `Mã công tác BIM` và `Mã định mức QS`; mã định mức chưa được xác
   nhận luôn được đánh dấu cần kiểm tra.
 - Xuất Excel gồm `BOQ Tổng hợp`, ba sheet bộ môn, `Quy tắc QS` và `Kiểm tra`.
+- Xuất và nhập lại bộ quy tắc ánh xạ bằng Excel: mã trùng được cập nhật, mã mới được thêm, các quy tắc khác giữ nguyên.
 
 ## Cấu trúc chính
 

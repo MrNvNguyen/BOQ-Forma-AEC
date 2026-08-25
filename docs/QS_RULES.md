@@ -43,3 +43,7 @@ thay thế một công thức hình học chưa được kiểm chứng.
 
 Không trộn mã của hai bộ định mức trong cùng một rule set. Khi thay tài liệu
 nguồn, tạo phiên bản mới và lưu ngày hiệu lực/người duyệt trong hồ sơ kiểm soát.
+
+File Excel `Quy tắc ánh xạ` có thể chỉnh ngoài ứng dụng rồi nhập lại. Hệ thống
+khớp theo `Mã công tác BIM`, không xóa quy tắc vắng mặt trong file, và từ chối
+dòng thiếu trường bắt buộc hoặc điều kiện hệ thống không đủ cặp Parameter/giá trị.
