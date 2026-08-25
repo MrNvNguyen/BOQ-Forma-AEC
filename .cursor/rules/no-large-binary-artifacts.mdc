@@ -1,27 +1,29 @@
 ---
-description: No large binary artifacts in git — size/SHA pointers only under evidence and logs.
+description: No large binaries in git — RVT, AppBundle zips, result JSON, and base64 blobs stay out of the repo.
 alwaysApply: true
 ---
 
 # No large binary artifacts in git
 
-GitHub **rejects files > 100 MiB**. Large binaries must **never** be committed under evidence, Agents Logs, or Draft paths.
+GitHub **rejects files > 100 MiB**. Do not commit RVT models, AppBundle zips, large `result.json`, or evidence blobs.
 
 ## Allowed in git
 
-- Markdown / JSON evidence: size bytes · SHA-256 · regenerate command · fixture pointer
-- `BINARY-NOT-IN-GIT.md` (or equivalent) pointer next to where the blob *would* live
+- Markdown / small JSON: byte length · SHA-256 · regenerate command · fixture pointer
+- `BINARY-NOT-IN-GIT.md` (or equivalent) next to where the blob *would* live
 - Small screenshots / logs within normal repo hygiene
 
 ## Forbidden in git
 
-- Embedding large base64 binary payloads in markdown
+- `.rvt` / `.RVT`, `artifacts/*.zip`, packaged `RevitAPI.dll`
+- Embedding large base64 payloads in markdown
+- `.env*`, tokens, HAR with cookies or signed URLs
 - Browser QA scratch profiles (`**/chrome-profile*/`, `**/browser-profile*/`, …)
-- Any file known/likely > 50 MiB under docs/evidence without explicit PO exception
+- Any file known/likely > 50 MiB under `docs/` without an explicit PO exception
 
 ## Agent checklist
 
 1. Record **byte length + SHA-256** of any large artifact — do **not** attach the file.
-2. Point regenerate instructions at script + fixture SHA.
-3. Before `git add`, run a size check if unsure (`> 50 MiB` = do not stage; `> 100 MiB` = hard fail).
-4. If a large binary appears under evidence/logs, **delete it**, add a pointer note, and keep `.gitignore` coverage.
+2. Point regenerate instructions at script + fixture SHA (`appbundle/.../package.ps1`, job re-run).
+3. Before `git add`, size-check if unsure (`> 50 MiB` = do not stage; `> 100 MiB` = hard fail).
+4. If a large binary appears under docs or logs, **delete it**, add a pointer note, and keep `.gitignore` coverage (`/outputs/`, `/work/`, `.env*`).

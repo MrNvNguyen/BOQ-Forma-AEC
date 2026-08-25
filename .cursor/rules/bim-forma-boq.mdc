@@ -1,0 +1,43 @@
+---
+description: BIM BOQ QS product context — North Star, repo layout, APS/Forma limits, evidence-first decisions.
+alwaysApply: true
+---
+
+# BIM BOQ QS
+
+This repo is **BIM BOQ QS** (`bim-boq-qs`) — a web app that takes off Revit quantities (Architecture, Structure, MEPF) against QS rules. Users do not need Revit installed. It is **not** an Electron copy-app, OneX folder-copy tool, Zviewer, or IFC viewer.
+
+## North Star
+
+- Primary path: Revit 2024–2027 from Autodesk Forma Data Management via AEC Data Model GraphQL.
+- Fallback: APS Model Derivative for Revit 2023 or hubs without AEC Data Model.
+- Optional: Design Automation + Revit 2025 AppBundle when a formula needs the Revit DB API.
+- Same-project cloud read/upload only; do not add a download-then-reupload pipeline.
+- No dedicated app server: vinext on Cloudflare Worker, D1 metadata, R2 result JSON.
+- Official BOQ still needs QS / BIM Manager review. Never invent norm codes.
+
+## Repo map
+
+| Path | Role |
+|------|------|
+| `app/` | UI and API routes |
+| `db/` | D1 schema (jobs, Autodesk sessions, QS rules) |
+| `lib/` | Forma, APS, OAuth, grouping, filtering, Excel, rules |
+| `appbundle/BimBoqExtractor/` | C# Revit 2025 extractor (optional DA path) |
+| `docs/` | Architecture, Forma/APS setup, QS conventions |
+| `tests/*.test.mjs` | `node:test` after `npm run build` |
+| `worker/` | Cloudflare Worker entry (D1 + R2) |
+
+## Boundaries
+
+- One RVT per job; linked models are not merged.
+- Core formulas only: `value`, `count`, `rebar_weight_ton`. Formwork, multi-layer finishes, opening deductions, and unit prices are out of scope until QS signs them.
+- Do not mix two norm catalogs in one rule set (`tt38-2026-v1`, `project-pdf-v1`, `vn-general-v1`).
+- Split credentials: Traditional Web App (`AUTODESK_OAUTH_*`) vs Server-to-Server (`APS_*`). Never reuse S2S for 3-legged login.
+- Secrets, tokens, signed URLs, raw HAR → redact; never commit `.env*`.
+- Unit/API harness PASS ≠ product PASS. Product evidence is job `result.json`, Excel sheets, and a Revit Schedule sample (see `docs/FORMA_SETUP.md`).
+
+## Language
+
+- Docs and agent notes: Vietnamese OK. Code and identifiers: English.
+- Commits: conventional (`feat:`, `fix:`, `docs:`, …) imperative subject.

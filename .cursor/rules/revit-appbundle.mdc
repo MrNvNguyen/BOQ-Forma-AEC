@@ -1,0 +1,22 @@
+---
+description: Revit 2025 Design Automation AppBundle constraints — engine, packaging, no RevitAPI.dll in zip.
+globs: appbundle/**/*
+alwaysApply: false
+---
+
+# Revit AppBundle (optional DA path)
+
+Headless Revit 2025 add-in reads the document via Revit DB API, applies QS rules, writes `result.json` for the web app.
+
+## Build
+
+- Windows x64, Revit 2025, .NET 8. Package with `appbundle/BimBoqExtractor/package.ps1`.
+- Bridge package is fixed at `2025.0.1`. Do not retarget another Revit year without an explicit scope change.
+- Compile against `RevitAPI.dll` locally. **Do not** copy it into the bundle; the Revit 2025 engine supplies it.
+- Do not commit `artifacts/*.zip` or `RevitAPI.dll`.
+
+## Runtime contract
+
+- Output shape must stay compatible with web `result.json`: `summary`, `boqRows`, `elementTraces`, `warnings`.
+- Trace by Element ID / Unique ID so QS can reconcile against Revit.
+- This path is for formulas that need Revit DB API. The Forma GraphQL path must not start depending on this bundle.

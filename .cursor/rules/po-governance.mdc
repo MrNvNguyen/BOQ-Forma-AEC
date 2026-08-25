@@ -1,33 +1,25 @@
 ---
-description: PO governance — team autonomy, product-evidence-first, only four PO-human escalation gates when a signed campaign is active.
+description: Product-evidence-first governance for BIM BOQ QS — unit PASS is not product PASS; do not implement unsigned QS scope.
 alwaysApply: true
 ---
 
-# PO governance (OneX)
+# PO / QS governance (BIM BOQ QS)
 
-## Activation
+This repo has **no** `0 Documents/` campaign tree. Treat `docs/` plus a signed PO/QS decision as the scope source.
 
-Full rules apply when a campaign/wave has a **PO-signed preplan/charter** and `authorized_box` / DoD under `0 Documents/1-Sprints/`. Research-only drafts in `0 Documents/1 - Thaoluan/**` do not activate autonomy-to-PO messaging.
+## Always enforce
 
-## One-liner
-
-PO sets Rules + product goals + signed cap. Team runs **one arc** to SUCCESS or CEILING under **strategy as adversarial PO-proxy**. Message PO-human only for: Success Packet · Ceiling Packet · PO Visual/demo after QA PASS · signed **scope** checkpoint (bar/envelope — not technical phase ack).
-
-## Always enforce (even pre-campaign)
-
-- Product evidence first. Timing/telemetry are supporting until product claim is proven.
-- Label evidence scope; smoke ≠ binding gate.
-- No diagnostic churn; no Option-tick escalations to PO.
+- Product evidence first: completed job + `result.json` + Excel (`BOQ Tổng hợp`, discipline sheets, `Quy tắc QS`, `Kiểm tra`) + sample vs Revit Schedule.
+- Label evidence scope; smoke or `npm test` ≠ binding product gate.
 - Unit/API harness PASS ≠ product PASS.
-- Weak measurement / Product Evidence mismatch → strategy `REJECT_AND_DIRECT` or `HOLD_MEASURE` — **not** a PO packet.
-- Do not implement against open scope questions in `03-QUYET-DINH-CAN-LAM-RO.md` without a signed decision.
+- Do not implement against unsigned QS conventions: formwork, multi-layer finishes, opening deductions, linked-model merge, unit price / thành tiền.
+- Do not invent `normCode`. Unconfirmed codes stay marked cần kiểm tra.
+- Weak measurement or claim/evidence mismatch → stop and replan; do not ship as product PASS.
 
-## Do not message PO for
+## Do not escalate as “product done”
 
-QA FAIL · formula/pipeline · Option A/B/C · harness rem · “ack Lx→Ly” · dump logs · timing claims before product evidence.
+QA FAIL · formula/pipeline debate · Option A/B/C · harness-only green · timing/quota claims without a BOQ sample.
 
-Escalate those via `@multi-agents` strategy PO-proxy → technical loop — not PO-human packets.
+## If messaging PO
 
-## Telegram (khi gửi PO)
-
-Tin **ngắn, tiếng Việt**: `Kết quả` + `PO cần` (+ path `Chi tiết`). Chỉ sau `STRATEGY_PO_PACKET`. Không dump log / jargon.
+Short Vietnamese: `Kết quả` + `PO cần` + path to `docs/` or evidence. No log dumps or APS jargon.

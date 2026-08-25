@@ -1,0 +1,33 @@
+---
+description: QS rule-engine conventions — formulas, codes, systems, grouping, and Excel traceability.
+globs: "{lib/default-qs-rules.ts,lib/technical-systems.ts,lib/boq-*.ts,lib/rule-*.ts,docs/QS_RULES.md}"
+alwaysApply: false
+---
+
+# QS rule engine
+
+## Codes
+
+- Keep `workCode` (Mã công tác BIM) separate from `normCode` (Mã định mức QS).
+- Unconfirmed `normCode` must stay marked cần kiểm tra. Do not guess from TT 38/2026 without a source document.
+- Do not mix catalogs in one rule set: `tt38-2026-v1`, `project-pdf-v1`, `vn-general-v1`.
+
+## Formulas
+
+- Allowed core: `value` (parameter → rule unit), `count`, `rebar_weight_ton` (`REBAR_VOLUME × 7,85 t/m³`).
+- `factor` multiplies after unit conversion. Do not use factor to hide missing geometry or bad parameters.
+- Prefer BuiltIn Category / Parameter names over translated UI labels.
+- Use `FamilyPattern` / `TypePattern` when one Category maps to several work items.
+- One element may emit several valid rows (e.g. wall + plaster).
+
+## Systems (MEP)
+
+- Shared Revit Categories are disambiguated by Parameter combo (`System Abbreviation`, `System Classification`, `System Type`, `System Name`, `Service Type`, `BIM_SYSTEM`, Vietnamese names).
+- Specific system rules outrank generic Category fallback. Export system code/name on the BOQ row.
+
+## Grouping, filter, Excel
+
+- Split rows by `workCode + normCode + Level + BIM_ZONE + unit`.
+- Filters apply **before** grouping; excluded elements must not enter totals or Excel.
+- Excel must keep `Bộ lọc BOQ` (filter audit), `Quy tắc QS`, and `Kiểm tra` alongside totals.
+- Hosted families: resolve Level from parameter, Host Level, then APS Level–Category tree; do not count Family/Type nodes as placed instances.
